@@ -31,7 +31,6 @@
     "log:default",
     "core:menu:default",
     "core:tray:default",
-    "updater:default",
     "process:default",
     "dialog:default",
     "autostart:default",

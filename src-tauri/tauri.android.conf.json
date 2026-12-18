@@ -5,10 +5,5 @@
     "externalBin": [],
     "resources": [],
     "fileAssociations": []
-  },
-  "plugins": {
-    "updater": {
-      "active": false
-    }
   }
 }

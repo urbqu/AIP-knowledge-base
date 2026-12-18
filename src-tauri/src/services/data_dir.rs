@@ -1463,14 +1463,14 @@ mod cross_platform_guard_tests {
         assert!(looks_posix_absolute("/home/x/kb"));
         // 含反斜杠的一律不当 POSIX 路径（几乎必然是被搬过来的 Windows 路径）
         assert!(!looks_posix_absolute(r"/mnt\weird"));
-        assert!(!looks_posix_absolute(r"E:\my\kb"));
+        assert!(!looks_posix_absolute(r"C:\work\kb"));
         assert!(!looks_posix_absolute("relative/path"));
     }
 
     /// 本机形态 vs 外来形态：随当前编译目标平台切换
     #[test]
     fn native_vs_foreign_absolute() {
-        let win = r"E:\my\桌面软件tauri\knowledge_base";
+        let win = r"C:\Users\someone\knowledge_base";
         let posix = "/Users/someone/Library/Application Support/com.agilefr.kb";
 
         if cfg!(windows) {
@@ -1502,7 +1502,7 @@ mod cross_platform_guard_tests {
         let foreign = if cfg!(windows) {
             "/Users/someone/Library/Application Support/com.agilefr.kb"
         } else {
-            r"E:\my\桌面软件tauri\knowledge_base\data"
+            r"C:\Users\someone\knowledge_base\data"
         };
         std::fs::write(app_data.join(POINTER_FILE), foreign).unwrap();
 

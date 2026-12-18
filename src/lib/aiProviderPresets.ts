@@ -2,7 +2,7 @@
  * AI 服务商预置 —— 前端适配层。**数据源是 ai-profile crate**，这里不再维护任何清单。
  *
  * 🔴 加服务商 / 加模型 / 改默认 model / 改地址 → 去 ai-profile 仓库
- * （`E:/my/桌面软件tauri/ai-profile`）改，本项目只升依赖版本。技能 `ai-profile-integration`。
+ * （`ai-profile`）改，本项目只升依赖版本。技能 `ai-profile-integration`。
  *
  * 此前这里是 24 家、5 张平行表的本地副本：加一家要同时改 5 处，模型候选停在旧代，
  * 与 sigil / reeve 的清单各自漂移。接入 crate 后删掉，统一由后端

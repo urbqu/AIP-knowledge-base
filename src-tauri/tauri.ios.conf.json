@@ -3,10 +3,5 @@
   "bundle": {
     "externalBin": [],
     "resources": []
-  },
-  "plugins": {
-    "updater": {
-      "active": false
-    }
   }
 }

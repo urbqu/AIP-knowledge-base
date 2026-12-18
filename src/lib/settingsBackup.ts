@@ -31,7 +31,7 @@ export type BackupCategory = "uiPrefs" | "appConfig" | "aiModels" | "syncBackend
 
 export const BACKUP_CATEGORIES: { key: BackupCategory; label: string; desc: string }[] = [
   { key: "uiPrefs", label: "界面与编辑器", desc: "主题、字体字号、版面、标题编号、自动保存、列表显示等" },
-  { key: "appConfig", label: "应用行为", desc: "启动与关闭、自动更新、待办提醒与提醒音、功能模块、全局快捷键、MCP 权限" },
+  { key: "appConfig", label: "应用行为", desc: "启动与关闭、待办提醒与提醒音、功能模块、全局快捷键、MCP 权限" },
   { key: "aiModels", label: "模型服务", desc: "服务商、地址、模型与限额" },
   { key: "syncBackends", label: "同步源", desc: "本地文件夹 / WebDAV / S3 连接信息" },
   { key: "asr", label: "语音识别", desc: "服务商、模型与区域" },

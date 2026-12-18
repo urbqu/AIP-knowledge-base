@@ -376,7 +376,7 @@
   - [x] `.github/workflows/android.yml` 独立工作流（不动桌面 `release.yml`）—— 触发：`workflow_dispatch`（手动选 debug/release）+ `v*.*.*-mobile.*` tag；普通 push 到 master 不触发
   - [x] debug：SDK debug keystore 自签名 → APK
   - [x] release：从 6 个 Secrets 还原 `kb-release.jks` + `key.properties` + 设 `TAURI_SIGNING_PRIVATE_KEY` → `tauri android build --apk --aab` 正式签名 → APK + AAB；产物上传 Artifacts，tag 触发时附 Release 草稿
-  - [x] 6 个 Secrets 在主 `bkywksj` + 备用 `allebamala` 两个仓库都已配
+  - [x] 6 个 Secrets 在主仓库 + 备用仓库都已配
   - [ ] iOS：新增 `macos-latest` runner + `tauri ios build`（需 Apple Developer 账号，阻塞）
   - [ ] CI release APK 上传到 release 仓库（文件名约定 `knowledge-base_<version>_android-arm64.apk`）+ 写回 `update.json` 的 `platforms.android-arm64.url`（配合 T-M021）
 
@@ -388,7 +388,7 @@
 - **子任务**：
   - [x] Rust：`commands/mobile_update.rs`（`#[cfg(mobile)]`）`check_mobile_update` —— 拉 `update.json`（与桌面 updater 同 3 个 endpoint）比对版本，返回 `{has_update, current/latest_version, notes, download_url}`；`download_url` 优先 `platforms.android-arm64.url`，没有则回落 release 发布页
   - [x] 前端：`MobileMe` 加「检查更新」入口 → 有新版弹 Modal（版本 + 更新说明 + 去下载）→ `openUrl(download_url)` 浏览器接管下载，下完点一下进系统安装器（首次系统问"允许安装未知应用"，那是浏览器的权限，本 App 不需要 `REQUEST_INSTALL_PACKAGES`）
-  - [x] CI：`android.yml` release 构建产物起稳定名 `Knowledge.Base_<version>_android-arm64.apk`（+ `.aab`），tag 触发时附到 `bkywksj/knowledge-base` 的 Release 草稿
+  - [x] CI：`android.yml` release 构建产物起稳定名 `Knowledge.Base_<version>_android-arm64.apk`（+ `.aab`），tag 触发时附到本仓库的 Release 草稿
   - [x] `release-publish` 技能：步骤 8 `update.json` 的 `build()` 已加 `platforms.android-arm64.url` = `.../releases/download/v<version>-mobile.0/Knowledge.Base_<version>_android-arm64.apk`（只发桌面时删这一项即可）
   - [ ] 首次实跑：推 `v<version>-mobile.0` tag → 等 android.yml 出签名 APK → `/release` 时带上 android-arm64 字段 → 真机点"检查更新"验证下载安装链路
   - [ ] 可选优化：把 Android APK 也镜像到 R2（现在 `update.json` 里 android URL 指 GitHub Release，国内可能慢；桌面产物走 R2 为主源，移动端可比照）

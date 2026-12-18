@@ -6,9 +6,8 @@
 #   git tag v1.0.0
 #   git push <remote> v1.0.0
 #
-# 前提条件（GitHub Secrets）：
-#   - TAURI_SIGNING_PRIVATE_KEY       签名私钥内容
-#   - TAURI_SIGNING_PRIVATE_KEY_PASSWORD  私钥密码（通常为空）
+# 便携版说明：本分支已移除自动更新（tauri-plugin-updater / update.json 发布链路），
+# 不再需要 TAURI_SIGNING_PRIVATE_KEY 签名密钥；Windows 额外产出绿色便携 zip。
 #
 # 可选（GitHub Secrets）—— macOS Developer ID 签名 + 公证，配了就签，没配就出 ad-hoc 版（不报错）：
 #   - APPLE_CERTIFICATE             Developer ID Application 证书 .p12 的 base64
@@ -61,6 +60,7 @@ jobs:
       matrix: ${{ steps.set-matrix.outputs.matrix }}
     steps:
       - name: Create draft release if missing
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ github.ref_name }}
@@ -174,11 +174,13 @@ jobs:
           fi
 
       - name: Build Tauri app
+        id: tauri_build
+        # 编译成功但「上传到 GitHub Release」失败（例如 fork 仓库 GITHUB_TOKEN 只读、没权限建草稿 Release）时
+        # 不让整个 job 直接失败：下面会检查编译产物是否存在，存在就继续产便携 zip / 上传 Actions Artifact。
+        continue-on-error: true
         uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ''
           # 放开 Node 堆上限：tauri build 的 beforeBuildCommand 会跑 `vite build`，
           # 而 macOS runner 上 Node 的默认 old-space 上限只有 ~2GB。自 v1.50.0 引入
           # Excalidraw（白板）后前端涨到 9600+ 模块，terser 压缩阶段堆峰值越过 2GB，
@@ -253,8 +255,41 @@ jobs:
 
           echo "✓ ${{ matrix.target }}：Developer ID 签名 + 公证 + 票据均通过"
 
+      # 编译产物兜底校验：tauri-action 被标了 continue-on-error，这里区分「真编译失败」与「只是上传 Release 失败」。
+      # 产物不存在 → 立即失败；存在 → 继续走后面的便携版打包 / Artifact 上传。
+      - name: Verify compiled binary exists
+        shell: bash
+        run: |
+          set -euo pipefail
+          PLATFORM='${{ matrix.platform }}'
+          TARGET='${{ matrix.target }}'
+          if [ "$PLATFORM" = "windows-latest" ]; then
+            BIN="src-tauri/target/release/KnowledgeBase.exe"
+            test -f "$BIN" || { echo "::error::未找到编译产物 $BIN"; exit 1; }
+          elif [ "$PLATFORM" = "macos-latest" ]; then
+            ls "src-tauri/target/${TARGET}/release/bundle/macos/"*.app >/dev/null 2>&1 \
+              || { echo "::error::未找到 .app（${TARGET}）"; exit 1; }
+          else
+            BIN="src-tauri/target/release/KnowledgeBase"
+            test -f "$BIN" || { echo "::error::未找到编译产物 $BIN"; exit 1; }
+          fi
+          echo "编译产物检查通过"
+
+      # Windows 便携版：复用已构建好的 target/release 文件树，放入 portable.txt 哨兵并打 zip
+      - name: Build portable zip (Windows)
+        if: matrix.platform == 'windows-latest'
+        shell: pwsh
+        run: node scripts/build-portable.mjs --skip-build
+
+      - name: Upload portable zip
+        if: matrix.platform == 'windows-latest'
+        uses: actions/upload-artifact@v4
+        with:
+          name: knowledge-base-portable
+          path: dist-portable/*.zip
+
   # ===========================================================================
   # 注意：CI 只负责构建和上传到 GitHub Release（草稿）。
-  # 产物下载、复制到 release 仓库、生成 update.json、推送到 Gitee/GitHub
-  # 均由本地 /release 命令完成（避免 CI 跨国推送 Gitee 超时问题）。
+  # 便携版为免安装 zip：解压后 exe 同级 portable.txt 使数据绑死在 exe/data/，不写 AppData。
+  # 已移除自动更新，不再生成/发布 update.json。
   # ===========================================================================

@@ -79,7 +79,7 @@ const EMPTY: HomeData = {
   categoryNames: new Map(),
 };
 
-/** 文件夹 id → 完整路径「ruoyi / docs」（继续编辑卡片顶部，同原型） */
+/** 文件夹 id → 完整路径「学习 / 资料」（继续编辑卡片顶部，同原型） */
 function flattenFolderNames(list: Folder[], out = new Map<number, string>(), prefix = ""): Map<number, string> {
   for (const f of list) {
     const path = prefix ? `${prefix} / ${f.name}` : f.name;

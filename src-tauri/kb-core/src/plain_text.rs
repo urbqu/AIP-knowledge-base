@@ -222,7 +222,7 @@ mod tests {
 
     #[test]
     fn links_images_wikilinks_keep_text() {
-        let md = "见 [官网](https://kb.ruoyi.plus) 和 ![架构图](a.png)，参考 [[Rust 所有权]] 与 [[长标题|短名]]";
+        let md = "见 [官网](https://example.com) 和 ![架构图](a.png)，参考 [[Rust 所有权]] 与 [[长标题|短名]]";
         assert_eq!(
             markdown_to_plain(md, false),
             "见 官网 和 架构图，参考 Rust 所有权 与 短名"

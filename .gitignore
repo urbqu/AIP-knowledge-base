@@ -39,3 +39,9 @@ bili_*.json
 # 白板字体（14MB，由 vite.config.ts 的 kb-excalidraw-assets 插件
 # 从 node_modules/@excalidraw/excalidraw 自动同步，不进仓库）
 public/excalidraw/
+
+# 便携版打包输出
+dist-portable/
+
+# 本地助手工作目录
+.workbuddy/

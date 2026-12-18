@@ -6,7 +6,6 @@ import { Search, Palette, ArrowLeft, ArrowRight, PanelLeftClose, PanelLeftOpen, 
 import { getCurrentWindow, type Window } from "@tauri-apps/api/window";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { invoke } from "@tauri-apps/api/core";
-import { openUrl } from "@tauri-apps/plugin-opener";
 import { importApi } from "@/lib/api";
 import { showExternalMdIntroOnce } from "@/lib/externalMdIntro";
 import { notifyNoteSourceSynced, resolveOpenMdMode } from "@/lib/openMdChoice";
@@ -36,14 +35,9 @@ import { AsrToggleController } from "@/components/AsrToggleController";
 import { ShortcutsPanel } from "@/components/ui/ShortcutsPanel";
 import { createBlankAndOpen } from "@/lib/noteCreator";
 import { targetFromFolderParam } from "@/lib/newNoteTarget";
-import { UpdateBadge } from "@/components/ui/UpdateBadge";
 import { BrandLogo } from "@/components/ui/BrandLogo";
-import { UpdateModal } from "@/components/ui/UpdateModal";
-import { WhatsNewModal } from "@/components/ui/WhatsNewModal";
-import { UpdateReadyStrip } from "@/components/ui/UpdateReadyStrip";
 import { AttachmentPreviewModal } from "@/components/preview/AttachmentPreviewModal";
 import { AiImportRequestHost } from "@/components/ai/AiImportRequestHost";
-import { useUpdater } from "@/components/updater/UpdaterProvider";
 import { SyncStatusButton } from "./SyncStatusButton";
 import { syncV1Api } from "@/lib/api";
 
@@ -55,7 +49,6 @@ const { Sider, Content } = Layout;
 const IS_MAC =
   typeof navigator !== "undefined" && /Mac OS X|Macintosh/.test(navigator.userAgent);
 const HEADER_LEFT_PADDING = IS_MAC ? 80 : 10;
-const OFFICIAL_SITE = "https://kb.ruoyi.plus/";
 
 function getAppWindow(): Window | null {
   try {
@@ -74,7 +67,7 @@ function dragWindowOnMouseDown(e: React.MouseEvent) {
 }
 
 /**
- * 左上角品牌按钮：点一下打开官网，按住移动超过 4px 改为拖窗口。
+ * 左上角品牌按钮：点一下回到首页，按住移动超过 4px 改为拖窗口。
  * 左上角是最顺手抓窗口的位置，标签一多右侧空白又被挤没（用户反馈）；
  * 不能一按下就 startDragging —— 系统接管鼠标后 click 不再触发，点击就失效了。
  */
@@ -152,25 +145,6 @@ function useHistoryNav() {
     canGoBack: state.idx > 0,
     canGoForward: state.idx < state.len - 1,
   };
-}
-
-/**
- * 手动检查更新 + 统一的结果提示（托盘「检查更新…」与右上角版本号共用）。
- * 有更新时 checkManually 内部已自动打开 UpdateModal，这里只收掉 loading 提示。
- */
-async function checkUpdateWithFeedback(
-  checkManually: () => Promise<{ hasUpdate: boolean; error?: string }>
-) {
-  const key = "manual-check-update";
-  message.loading({ content: "正在检查更新…", key, duration: 0 });
-  const r = await checkManually();
-  if (r.error) {
-    message.error({ content: `检查更新失败：${r.error}`, key });
-  } else if (!r.hasUpdate) {
-    message.success({ content: "已是最新版本", key });
-  } else {
-    message.destroy(key);
-  }
 }
 
 export function AppLayout() {
@@ -379,9 +353,9 @@ export function AppLayout() {
     [sidePanelWidth, setSidePanelWidth, effectiveSiderWidth],
   );
   const navigate = useNavigate();
-  // 回首页有活动栏「首页」，品牌按钮改为打开官网（用户要求）
+  // 品牌按钮：点击回到首页
   const brandDrag = useBrandDrag(() => {
-    openUrl(OFFICIAL_SITE).catch((e) => message.error(`打开失败: ${e}`));
+    navigate("/");
   });
 
   // URL → activeView 单向同步：任意来源的 navigate（ActivityBar / 命令面板 /
@@ -513,14 +487,6 @@ export function AppLayout() {
       useAppStore.getState().bumpNotesRefresh();
     }).then((fn) => unlisteners.push(fn));
 
-    listen("tray:check-update", () => checkUpdateWithFeedback(checkManually)).then((fn) =>
-      unlisteners.push(fn)
-    );
-
-    // 托盘「更新状态」项：已就绪时点它直接重启安装，其它状态（暂停 / 失败）打开更新弹窗
-    listen("tray:open-update", () => openModal()).then((fn) => unlisteners.push(fn));
-    listen("tray:install-update", () => void installUpdate()).then((fn) => unlisteners.push(fn));
-
     // 托盘 CheckMenuItem 切换"窗口置顶"后回传：skipEmit 避免再回流到 Rust
     listen<boolean>("rust:always-on-top-changed", (e) => {
       useAppStore.getState().setAlwaysOnTop(e.payload, { skipEmit: true });
@@ -538,15 +504,6 @@ export function AppLayout() {
   const [quickNoteOpen, setQuickNoteOpen] = useState(false);
   // 主题菜单打开时收起「切换主题」提示：鼠标还停在按钮上，提示会一直盖着菜单顶部
   const [themeMenuOpen, setThemeMenuOpen] = useState(false);
-  const updater = useUpdater();
-  const update = updater?.update ?? null;
-  const updatePhase = updater?.phase ?? "idle";
-  const updateProgress = updater?.progress ?? 0;
-  const openModal = updater?.openModal ?? (() => {});
-  const installUpdate = updater?.installAndRelaunch ?? (async () => {});
-  const checkManually =
-    updater?.checkManually ??
-    (async (): Promise<{ hasUpdate: boolean; error?: string }> => ({ hasUpdate: false }));
 
   // 启动时静默 pull：让用户从其他设备做的修改自动拉到本地，避免后续编辑产生冲突。
   // 只主窗（label === 'main'）跑一次：pop-out 子窗共用同一个 DB，没必要重复 pull。
@@ -699,7 +656,7 @@ export function AppLayout() {
               if (e.target === e.currentTarget) dragWindowOnMouseDown(e);
             }}
           >
-            <Tooltip title="访问官网 kb.ruoyi.plus">
+            <Tooltip title="回到首页">
               <button
                 type="button"
                 className="kb-tb-brand"
@@ -765,13 +722,6 @@ export function AppLayout() {
             {isNoteWorkspacePath(location.pathname) && <TabBar variant="titlebar" />}
             <DragRegion />
             <div className="kb-tb-actions">
-              <UpdateBadge
-                update={update}
-                phase={updatePhase}
-                progress={updateProgress}
-                onClick={openModal}
-                onCheck={() => void checkUpdateWithFeedback(checkManually)}
-              />
               <Tooltip title="快速记一笔 (Ctrl+Alt+N) — 追加到今天的日记">
                 <Button
                   type="text"
@@ -964,9 +914,6 @@ export function AppLayout() {
           focusModeRaw &&
           focusModeKeepTabs &&
           isNoteWorkspacePath(location.pathname) && <TabBar variant="row" />}
-        {/* 更新已下载好的轻提示：放在 Content 外面单独一行 —— 编辑器页是 absolute 铺满 Content 的，
-            放里面会被盖住。专注模式 / pop-out 不打扰 */}
-        {!focusMode && <UpdateReadyStrip />}
         <Content
           // v4「纸张」：右 / 下各留 8px、圆角 12、淡投影（样式见 global.css .kb-sheet）；
           // 专注模式与 pop-out 窗口铺满，不做纸张
@@ -1020,10 +967,6 @@ export function AppLayout() {
         open={quickNoteOpen}
         onClose={() => setQuickNoteOpen(false)}
       />
-      {/* 状态直接取自全局更新状态（useUpdater），不用逐个传 */}
-      <UpdateModal />
-      {/* 更新后首次打开弹一次「新功能」 */}
-      <WhatsNewModal />
       <AttachmentPreviewModal />
       <AiImportRequestHost />
       <AsrToggleController />

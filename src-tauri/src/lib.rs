@@ -608,7 +608,8 @@ pub fn run() {
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_clipboard_manager::init());
 
-    // ─── 桌面专属插件（移动端不可用：autostart / updater / global-shortcut）────
+    // ─── 桌面专属插件（移动端不可用：autostart / global-shortcut）────
+    // 便携版已移除自动更新插件，应用不会联网检查或下载更新包
     #[cfg(desktop)]
     {
         builder = builder
@@ -617,9 +618,6 @@ pub fn run() {
                 tauri_plugin_autostart::MacosLauncher::LaunchAgent,
                 Some(vec!["--start-minimized"]),
             ))
-            .plugin(tauri_plugin_updater::Builder::new().build())
-            // 更新下载状态（只此一份，各窗口通过 updater://state 事件同步）
-            .manage(services::updater_download::UpdaterState::default())
             .plugin(tauri_plugin_global_shortcut::Builder::new().build());
     }
 
@@ -832,33 +830,20 @@ pub fn run() {
                     // 用什么弹（notification？启动页？）是待定的产品决策。
                     #[cfg(desktop)]
                     if let crate::error::AppError::SchemaTooNew { db, app } = e {
-                        // 常见于用户还原系统 / 装回旧版：手边未必有新安装包，
-                        // 所以给出官网地址并提供一键打开（用户反馈）。
                         // 不再直接展示 `{e}` 里的 schema 编号——用户对不上号，
                         // 改说应用版本；编号留在末尾供反馈排查。
-                        const SITE_URL: &str = "https://kb.ruoyi.plus/";
                         let ver = env!("CARGO_PKG_VERSION");
-                        // MessageBoxW 只有「是 / 否」按钮，正文得说清点哪个；其它平台按钮带文字
-                        let action_hint = if cfg!(windows) {
-                            "点「是」打开官网下载最新版，点「否」关闭。"
-                        } else {
-                            "点「打开官网下载」即可前往下载最新版。"
-                        };
-                        crash_handler::show_startup_notice_with_link(
+                        crash_handler::show_startup_notice(
                             "知识库 - 需要升级应用",
                             &format!(
                                 "你的数据是用更新版本的知识库保存的，当前安装的 v{ver} 打不开。\n\
                                  （常见于还原系统或装回了旧版本）\n\n\
                                  你的数据没有被改动，仍完整保存在：\n\
                                  {db_path_str}\n\n\
-                                 请安装最新版本的知识库后再打开，官网：\n\
-                                 {SITE_URL}\n\
+                                 请安装最新版本的知识库后再打开；\n\
                                  若确实要用旧版，请先整体备份上面这个目录。\n\n\
-                                 {action_hint}\n\n\
                                  （数据格式版本 {db}，当前应用最高支持 {app}）"
                             ),
-                            "打开官网下载",
-                            SITE_URL,
                         );
                     } else {
                         // 迁移脚本出错、库被其他程序占用、磁盘满、没权限……库文件本身没坏，
@@ -1328,19 +1313,6 @@ pub fn run() {
             commands::ocr::ocr_image,
             #[cfg(desktop)]
             commands::ocr::ocr_pdf,
-            // 软件更新（仅桌面端）
-            #[cfg(desktop)]
-            commands::updater::updater_check,
-            #[cfg(desktop)]
-            commands::updater::updater_state,
-            #[cfg(desktop)]
-            commands::updater::updater_start,
-            #[cfg(desktop)]
-            commands::updater::updater_pause,
-            #[cfg(desktop)]
-            commands::updater::updater_cancel,
-            #[cfg(desktop)]
-            commands::updater::updater_install,
             // 外部 MCP server 子进程仅桌面端
             #[cfg(desktop)]
             commands::mcp::mcp_external_list_tools,
@@ -1824,17 +1796,6 @@ pub fn run() {
             commands::asr::asr_save_config,
             commands::asr::asr_test_connection,
             commands::asr::asr_transcribe_audio,
-            // 移动端"检查更新"（桌面端走 tauri-plugin-updater，无此命令）
-            #[cfg(mobile)]
-            commands::mobile_update::check_mobile_update,
-            #[cfg(mobile)]
-            commands::mobile_update::download_mobile_update,
-            #[cfg(mobile)]
-            commands::mobile_update::install_mobile_update,
-            #[cfg(mobile)]
-            commands::mobile_update::can_install_mobile_update,
-            #[cfg(mobile)]
-            commands::mobile_update::open_install_permission_settings,
         ])
         // ─── 窗口事件处理 ─────────────────────────
         .on_window_event(|window, event| {

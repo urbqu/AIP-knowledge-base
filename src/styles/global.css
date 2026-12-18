@@ -2612,14 +2612,13 @@ textarea.tiptap-front-matter-input.ant-input:focus {
 .tiptap-column .tiptap-image-resize,
 .tiptap-column figure { max-width: 100%; }
 
-/* ─── 更新徽章：下载中图标上下轻柔浮动（替代生硬的旋转） ───────── */
+/* ─── 图标上下轻柔浮动（同步按钮等复用） ───────── */
 @keyframes kb-update-float {
   0%, 100% { transform: translateY(-1.5px); }
   50%      { transform: translateY(1.5px); }
 }
 .kb-update-float {
   animation: kb-update-float 1.1s ease-in-out infinite;
-  /* will-change 提示合成层，浮动更顺滑 */
   will-change: transform;
 }
 
@@ -3258,170 +3257,6 @@ body.sidebar-resizing .kb-tb-left {
 .kb-titlebar .kb-tb-btn.ant-btn:disabled {
   color: var(--kb-text-tertiary);
   opacity: 0.4;
-}
-
-/* 版本 / 更新徽标（原型 .upd）：胶囊 24px；有更新时「● v旧 → v新」，下载中底部细进度条 */
-.kb-upd {
-  position: relative;
-  overflow: hidden;
-  height: 24px;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 0 10px;
-  margin: 0 6px 0 4px;
-  border: none;
-  border-radius: 999px;
-  font: inherit;
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-  cursor: pointer;
-  color: var(--kb-primary);
-  background: var(--kb-primary-light);
-  box-shadow: 0 0 0 0.5px color-mix(in srgb, var(--kb-primary) 45%, transparent);
-  transition: background-color 0.15s ease;
-}
-.kb-upd:hover {
-  background: color-mix(in srgb, var(--kb-primary) 16%, transparent);
-}
-.kb-upd-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
-  flex: none;
-}
-.kb-upd-from {
-  color: var(--kb-text-tertiary);
-  font-weight: 500;
-}
-.kb-upd-arrow {
-  opacity: 0.8;
-}
-.kb-upd b {
-  font-weight: 700;
-}
-.kb-upd em {
-  font-style: normal;
-  font-weight: 500;
-  margin-left: 2px;
-}
-/* 下载进度：整个胶囊就是进度条，已下载部分是从左到右由浅到深的渐变，一道高光反复扫过表示正在下载
-   （方案比较见 docs/design/ui-v4/update-badge-variants.html，选的是 D）。
-   填充层垫在文字下面（文字 z-index 1），胶囊自身 overflow:hidden 负责裁成圆角 */
-.kb-upd > :not(.kb-upd-fill) {
-  position: relative;
-  z-index: 1;
-}
-.kb-upd-fill {
-  --kb-upd-fill-from: color-mix(in srgb, var(--kb-primary) 10%, transparent);
-  --kb-upd-fill-to: color-mix(in srgb, var(--kb-primary) 30%, transparent);
-  --kb-upd-shine: rgba(255, 255, 255, 0.55);
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 0;
-  pointer-events: none;
-  background-image:
-    linear-gradient(100deg, transparent 0%, var(--kb-upd-shine) 50%, transparent 100%),
-    linear-gradient(90deg, var(--kb-upd-fill-from), var(--kb-upd-fill-to));
-  background-repeat: no-repeat;
-  background-size: 40% 100%, 100% 100%;
-  transition: width 0.6s ease;
-  animation: kbUpdShine 1.8s ease-in-out infinite;
-}
-/* 深色主题：白高光太刺眼，压暗；填充再深一点才看得清 */
-[data-theme-category="dark"] .kb-upd-fill {
-  --kb-upd-fill-from: color-mix(in srgb, var(--kb-primary) 12%, transparent);
-  --kb-upd-fill-to: color-mix(in srgb, var(--kb-primary) 34%, transparent);
-  --kb-upd-shine: rgba(255, 255, 255, 0.18);
-}
-/* 高光从填充左外侧扫到右外侧（只动第一层背景） */
-@keyframes kbUpdShine {
-  from { background-position: -60% 0, 0 0; }
-  to { background-position: 160% 0, 0 0; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .kb-upd-fill {
-    animation: none;
-  }
-}
-.kb-upd.is-downloading .kb-upd-dot {
-  animation: kbUpdPulse 1.2s ease-in-out infinite;
-}
-@keyframes kbUpdPulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.3; }
-}
-.kb-upd.is-ready {
-  color: var(--ant-color-success, #3E9A72);
-  background: color-mix(in srgb, var(--ant-color-success, #3E9A72) 10%, transparent);
-  box-shadow: 0 0 0 0.5px color-mix(in srgb, var(--ant-color-success, #3E9A72) 40%, transparent);
-}
-.kb-upd.is-ready .kb-upd-from {
-  color: color-mix(in srgb, var(--ant-color-success, #3E9A72) 70%, transparent);
-}
-/* 下载失败：警示色，点开看每个源的原因 */
-.kb-upd.is-error {
-  color: var(--ant-color-error, #D0505A);
-  background: color-mix(in srgb, var(--ant-color-error, #D0505A) 10%, transparent);
-  box-shadow: 0 0 0 0.5px color-mix(in srgb, var(--ant-color-error, #D0505A) 40%, transparent);
-}
-.kb-upd.is-error .kb-upd-from {
-  color: color-mix(in srgb, var(--ant-color-error, #D0505A) 70%, transparent);
-}
-/* 下载中 / 暂停：胶囊本身调浅，衬出已填充的部分 */
-.kb-upd.is-downloading,
-.kb-upd.is-paused {
-  background: color-mix(in srgb, var(--kb-primary) 5%, transparent);
-}
-/* 已暂停：填充变灰、去掉高光、不再扫 */
-.kb-upd.is-paused .kb-upd-fill {
-  background-image: none;
-  background-color: color-mix(in srgb, var(--kb-text-tertiary) 22%, transparent);
-  animation: none;
-}
-
-/* 更新已下载好的轻提示条（原型 H .strip）：内容区上方单独一行，右边距与纸张（.kb-sheet 右 8px）对齐 */
-.kb-upd-strip {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex: none;
-  height: 40px;
-  margin: 0 8px 8px 0;
-  padding: 0 8px 0 14px;
-  border-radius: 12px;
-  white-space: nowrap;
-  font-size: 12.5px;
-  color: var(--kb-text-primary);
-  background: var(--kb-grad-soft);
-  box-shadow: var(--kb-shadow-sm);
-}
-.kb-upd-strip-lead {
-  flex: none;
-  color: var(--kb-primary);
-}
-.kb-upd-strip-text {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-/* 平时：中性灰的版本号胶囊，不抢眼 */
-.kb-upd.kb-upd-idle {
-  color: var(--kb-text-tertiary);
-  background: transparent;
-  box-shadow: 0 0 0 1px var(--kb-border);
-  font-weight: 500;
-}
-.kb-upd.kb-upd-idle:not(:disabled):hover {
-  background: var(--kb-bg-hover);
-}
-.kb-upd.kb-upd-idle:disabled {
-  cursor: default;
 }
 
 /* 窗口按钮：各 46px 宽、撑满所在条的高度；关闭悬停红底白字（原型 .winbtn） */
@@ -7091,81 +6926,6 @@ body.sidebar-resizing .kb-panel-resizer {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* 作者 */
-.kb-about-author {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.kb-about-avatar {
-  width: 40px;
-  height: 40px;
-  flex: none;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  font-weight: 700;
-  color: var(--kb-primary);
-  background: var(--kb-primary-light);
-}
-.kb-about-author b,
-.kb-about-donate b {
-  font-size: 14px;
-  color: var(--kb-text-primary);
-}
-.kb-about-author p {
-  margin: 0;
-  font-size: 12px;
-  color: var(--kb-text-secondary);
-}
-.kb-about-bio {
-  margin: 8px 0 4px;
-  font-size: 12px;
-  line-height: 1.7;
-  color: var(--kb-text-tertiary);
-}
-.kb-about-links {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin-top: 6px;
-}
-.kb-about-links .ant-btn {
-  justify-content: flex-start;
-  min-width: 0;
-}
-.kb-about-foot {
-  margin: 8px 0 0;
-  font-size: 12px;
-  line-height: 1.7;
-  color: var(--kb-text-tertiary);
-}
-/* 赞赏 */
-.kb-about-donate {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-.kb-about-donate p {
-  margin: 4px 0 0;
-  font-size: 12.5px;
-  line-height: 1.7;
-  color: var(--kb-text-secondary);
-}
-.kb-about-donate .kb-about-foot {
-  color: var(--kb-text-tertiary);
-}
-.kb-about-donate .ant-image {
-  flex: none;
-}
-.kb-about-qr {
-  padding: 6px;
-  border-radius: 10px;
-  object-fit: contain;
-  background: #fff;
-  box-shadow: inset 0 0 0 1px var(--kb-border);
-  cursor: zoom-in;
-}
 /* 数据迁移四步 */
 .kb-way {
   display: flex;
@@ -7211,75 +6971,6 @@ body.sidebar-resizing .kb-panel-resizer {
   line-height: 1.7;
   color: var(--ant-color-warning-text, var(--ant-color-warning));
 }
-/* 推荐应用：三列网格（关于页 / 设置页共用） */
-.kb-reco {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-}
-@media (max-width: 1100px) {
-  .kb-reco {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-.kb-reco-i {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-  padding: 12px 14px;
-  border-radius: 11px;
-  cursor: pointer;
-  background: var(--kb-bg-raised, #fff);
-  box-shadow: inset 0 0 0 1px var(--kb-border);
-  transition: box-shadow 0.15s, background 0.15s;
-}
-.kb-reco-i:hover {
-  background: var(--kb-bg-hover);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--kb-primary) 45%, transparent);
-}
-.kb-reco-logo {
-  width: 40px;
-  height: 40px;
-  flex: none;
-  display: grid;
-  place-items: center;
-  border-radius: 10px;
-  background: var(--kb-bg-panel, var(--kb-primary-light));
-  box-shadow: inset 0 0 0 1px var(--kb-border);
-}
-.kb-reco-logo img {
-  width: 26px;
-  height: 26px;
-  object-fit: contain;
-}
-.kb-reco-t {
-  flex: 1;
-  min-width: 0;
-}
-.kb-reco-t b {
-  display: block;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--kb-text-primary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.kb-reco-t p {
-  margin: 2px 0 0;
-  font-size: 12px;
-  color: var(--kb-text-tertiary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.kb-reco-arrow {
-  flex: none;
-  font-size: 11px;
-  color: var(--kb-text-tertiary);
-}
-
 /* ═══════════════════════════════════════════════════════════
    v4 设置页（T3-17）：左导航贴边 + 右滚动区；卡片外框统一，内部控件不动
    ═══════════════════════════════════════════════════════════ */
@@ -9786,9 +9477,8 @@ body:not(.has-custom-bg) .ant-layout-content.kb-content-tinted {
   font-size: 12px;
   color: var(--kb-ink2);
 }
-/* 日志与诊断 / 作者链接（原型 .btn-o）：30 高、圆角 6、12.5px ink2、白底 + .24 描边 */
-[data-theme] .kb-about-acts .ant-btn,
-[data-theme] .kb-about-links .ant-btn {
+/* 日志与诊断（原型 .btn-o）：30 高、圆角 6、12.5px ink2、白底 + .24 描边 */
+[data-theme] .kb-about-acts .ant-btn {
   height: 30px;
   padding: 0 13px;
   border-color: transparent !important;
@@ -9798,27 +9488,12 @@ body:not(.has-custom-bg) .ant-layout-content.kb-content-tinted {
   font-weight: 400;
   color: var(--kb-ink2);
 }
-[data-theme] .kb-about-acts .ant-btn:hover,
-[data-theme] .kb-about-links .ant-btn:hover {
+[data-theme] .kb-about-acts .ant-btn:hover {
   color: var(--kb-primary) !important;
 }
 .kb-about-act-hint {
   font-size: 12.5px;
   color: var(--kb-text-secondary);
-}
-.kb-about-avatar {
-  width: 36px;
-  height: 36px;
-}
-/* 赞赏二维码（原型 .qr）：圆角 10 + 0.5px 细圈 */
-.kb-about-donate .ant-image {
-  overflow: hidden;
-  border-radius: 10px;
-  box-shadow: inset 0 0 0 0.5px var(--kb-border-strong);
-}
-/* 推荐应用卡片（原型 .rec）：深一档描边 */
-.kb-reco > * {
-  box-shadow: inset 0 0 0 1px var(--kb-border-strong);
 }
 
 /* ═══════════════════════════════════════════════════════════

@@ -93,11 +93,11 @@ describe("parseClipboard", () => {
       clip({
         "text/plain": "不是您说的接入脚本，是原生调用 rdb ",
         "text/html":
-          '<html>\r\n<body>\r\n<!--StartFragment-->不是您说的接入脚本，是原生调用 rdb <br><img src="file:///D:/computer/documents/Tencent Files/770492966/nt_qq/nt_data/Pic/2026-10/Ori/9d80846b.png"><!--EndFragment-->\r\n</body>\r\n</html>',
+          '<html>\r\n<body>\r\n<!--StartFragment-->不是您说的接入脚本，是原生调用 rdb <br><img src="file:///D:/computer/documents/Tencent Files/000000000/nt_qq/nt_data/Pic/2026-10/Ori/9d80846b.png"><!--EndFragment-->\r\n</body>\r\n</html>',
       }),
     );
     expect(plan.paths).toEqual([
-      "D:/computer/documents/Tencent Files/770492966/nt_qq/nt_data/Pic/2026-10/Ori/9d80846b.png",
+      "D:/computer/documents/Tencent Files/000000000/nt_qq/nt_data/Pic/2026-10/Ori/9d80846b.png",
     ]);
     expect(plan.text).toContain("rdb");
   });

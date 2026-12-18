@@ -565,7 +565,7 @@ export interface AiPresetModel {
 /**
  * 服务商预置（ai-profile `ProviderPreset` 的线格式，camelCase）。
  *
- * 🔴 清单本体在 **ai-profile crate**（`E:/my/桌面软件tauri/ai-profile`），后端只暴露
+ * 🔴 清单本体在 **ai-profile crate**（`ai-profile`），后端只暴露
  * OpenAI 兼容协议的那些 —— 加服务商 / 加模型去那个仓库改，本项目只升依赖。
  * 本项目没有多语言，用纯文本的 `label` / `hint` / `groupLabel`。
  */
@@ -2171,80 +2171,6 @@ export interface CardStats {
   newCards: number;
   total: number;
 }
-
-/**
- * 桌面端更新状态（与 Rust `services::updater_download::Phase` 对齐）。
- * - available：发现新版本，还没开始下载（关了自动更新 / 取消了下载）
- * - verifying：下完了，正在校验签名
- * - ready：已下载并验签，点重启即可安装
- * - error：所有下载源都失败，或签名校验失败
- */
-export type UpdaterPhase =
-  | "idle"
-  | "checking"
-  | "available"
-  | "downloading"
-  | "paused"
-  | "verifying"
-  | "ready"
-  | "installing"
-  | "error";
-
-/** 某个下载源的失败原因 */
-export interface UpdaterSourceFailure {
-  source: string;
-  reason: string;
-}
-
-/** 桌面端更新状态快照（与 Rust `UpdaterSnapshot` 对齐），也是 `updater://state` 事件的载荷 */
-export interface UpdaterSnapshot {
-  phase: UpdaterPhase;
-  /** 新版本号；没有可用更新时为 null */
-  version: string | null;
-  /** 更新说明 */
-  body: string | null;
-  /** 已下载字节数（含续传前已有的部分） */
-  downloaded: number;
-  /** 总字节数，服务器没给长度时为 0 */
-  total: number;
-  /** 下载速度，字节 / 秒 */
-  speed: number;
-  /** 当前下载源（R2 / GitHub …） */
-  source: string | null;
-  /** 自动换源这类提示，不影响状态 */
-  notice: string | null;
-  error: string | null;
-  failures: UpdaterSourceFailure[];
-  /** 已就绪的包是本次启动从磁盘恢复的（上次就下好了） */
-  restored: boolean;
-}
-
-/**
- * 移动端"检查更新"结果（与 Rust `MobileUpdateInfo` 对齐）。
- * 桌面端用 tauri-plugin-updater 自动热替换；移动端只能"检查 → 引导用户去下载新 APK"。
- */
-export interface MobileUpdateInfo {
-  has_update: boolean;
-  current_version: string;
-  latest_version: string;
-  notes: string;
-  /** APK 直链（优先）或 release 发布页（回落） */
-  download_url: string;
-}
-
-/**
- * APK 下载进度（与 Rust `DownloadProgress` 对齐）。
- * 后端节流推送（每 ~300ms 或每 512KB 一帧），不是每个 chunk 都发。
- */
-export interface MobileDownloadProgress {
-  downloaded: number;
-  /** 服务端没给 Content-Length 时为 0，此时 percent 恒为 0，前端应显示不确定进度 */
-  total: number;
-  percent: number;
-}
-
-/** APK 下载进度事件名（与 Rust `EVENT_DOWNLOAD_PROGRESS` 对齐） */
-export const MOBILE_UPDATE_PROGRESS_EVENT = "mobile-update://download-progress";
 
 // ─── 定时推送（v47） ──────────────────────────────
 // 独立子系统：用户维护多条「推送」，每条 = 提示词 +（可选）数据源 + 定时规则 + 推送方式。

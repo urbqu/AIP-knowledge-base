@@ -19,7 +19,6 @@ import type {
   ReviewCardInput,
   CardReviewLog,
   CardStats,
-  MobileUpdateInfo,
   AppConfig,
   CustomReminderSound,
   AppLockStatus,
@@ -148,7 +147,6 @@ import type {
   NoteSnapshot,
   SnapshotUsage,
   NoteExcerpt,
-  UpdaterSnapshot,
 } from "@/types";
 
 /** 系统相关 API */
@@ -202,27 +200,6 @@ export const systemApi = {
    */
   checkDbTextHealth: (repair = false) =>
     invoke<TextHealthReport>("check_db_text_health", { repair }),
-};
-
-/** 桌面端更新状态变化事件，载荷为 {@link UpdaterSnapshot}，广播给所有窗口 */
-export const UPDATER_STATE_EVENT = "updater://state";
-
-/**
- * 桌面端更新 API。检查、下载、验签、安装全在 Rust（services::updater_download），
- * 全局只有一份状态、同一时刻最多一路下载；前端只订阅 {@link UPDATER_STATE_EVENT} 显示。
- */
-export const updaterApi = {
-  /** 检查更新；autoDownload 为真时发现新版本立即后台下载。下载中 / 已就绪时直接返回当前状态 */
-  check: (autoDownload: boolean) => invoke<UpdaterSnapshot>("updater_check", { autoDownload }),
-  state: () => invoke<UpdaterSnapshot>("updater_state"),
-  /** 开始下载；已暂停时从断点继续 */
-  start: () => invoke<UpdaterSnapshot>("updater_start"),
-  /** 暂停，保留已下载的部分 */
-  pause: () => invoke<UpdaterSnapshot>("updater_pause"),
-  /** 取消并删除已下载的部分 */
-  cancel: () => invoke<UpdaterSnapshot>("updater_cancel"),
-  /** 安装已下载的更新包（Windows 上安装器会结束本进程，其它平台返回后需 relaunch） */
-  install: () => invoke<void>("updater_install"),
 };
 
 /** 开机启动 API
@@ -1824,26 +1801,4 @@ export const cardApi = {
       cardId,
       limit: limit ?? null,
     }),
-};
-
-/**
- * 移动端"检查更新" API（仅 Android/iOS 后端注册了 check_mobile_update 命令；
- * 桌面端用 tauri-plugin-updater，不要调这个）。
- */
-export const mobileUpdateApi = {
-  check: () => invoke<MobileUpdateInfo>("check_mobile_update"),
-  /**
-   * 下载 APK 到应用 cache 目录，返回落盘绝对路径。
-   * 进度经 `MOBILE_UPDATE_PROGRESS_EVENT` 事件推送，调用前先 listen。
-   * 支持断点续传：同版本中断后再调会从 .part 接着下。
-   */
-  download: (url: string, version: string) =>
-    invoke<string>("download_mobile_update", { url, version }),
-  /** 拉起系统安装器（Android）。iOS / 桌面返回错误，调用方应回退到浏览器下载 */
-  install: (apkPath: string) => invoke<void>("install_mobile_update", { apkPath }),
-  /** 是否已获「允许安装未知应用」授权（Android 8.0+ 的开关；非 Android 恒 false） */
-  canInstall: () => invoke<boolean>("can_install_mobile_update"),
-  /** 跳到「允许安装未知应用」设置页 —— 系统不允许应用自己授予，只能引导用户开 */
-  openInstallPermissionSettings: () =>
-    invoke<void>("open_install_permission_settings"),
 };

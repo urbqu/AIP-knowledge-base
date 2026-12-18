@@ -21,15 +21,15 @@ import {
   Slider,
   ColorPicker,
 } from "antd";
-import { SyncOutlined, PlusOutlined, CheckCircleFilled, CheckCircleOutlined } from "@ant-design/icons";
-import { Trash2, Pencil, FolderInput, FolderOutput, LayoutTemplate, Power, ExternalLink, Type, Zap, Share2, Download, PanelLeft, Palette, Image as ImageIcon, CalendarCheck, Maximize2, ListRestart, Rocket, Bell, Users, ArrowRight } from "lucide-react";
+import { PlusOutlined, CheckCircleFilled, CheckCircleOutlined } from "@ant-design/icons";
+import { Trash2, Pencil, FolderInput, FolderOutput, LayoutTemplate, Power, Type, Zap, Share2, Download, PanelLeft, Palette, Image as ImageIcon, CalendarCheck, Maximize2, ListRestart, Rocket, Bell } from "lucide-react";
 import { DailyImportModal } from "@/components/DailyImportModal";
 import { invoke } from "@tauri-apps/api/core";
 import dayjs, { type Dayjs } from "dayjs";
 import { TimePicker } from "antd";
 import { open } from "@tauri-apps/plugin-dialog";
-import { openUrl, revealItemInDir } from "@tauri-apps/plugin-opener";
-import { useLocation, useNavigate } from "react-router-dom";
+import { revealItemInDir } from "@tauri-apps/plugin-opener";
+import { useLocation } from "react-router-dom";
 import { SettingsNav } from "@/components/settings/SettingsNav";
 import { ThemePicker } from "@/components/settings/ThemePicker";
 import { listen } from "@tauri-apps/api/event";
@@ -64,9 +64,6 @@ import { importWordFiles } from "@/lib/wordImport";
 import { LIST_DENSITY_OPTIONS, type ListDensity } from "@/lib/listDensity";
 import { beginImportJob, beginTrackedImportJob } from "@/lib/importJob";
 import { Checkbox } from "antd";
-import { useUpdater } from "@/components/updater/UpdaterProvider";
-import type { InstallTiming, UpdatePhase } from "@/hooks/useUpdateChecker";
-import { RecommendCards } from "@/components/ui/RecommendCards";
 import { SyncTabs } from "@/components/settings/SyncTabs";
 import { AsrSection } from "@/components/settings/AsrSection";
 import { DataDirSection } from "@/components/settings/DataDirSection";
@@ -141,39 +138,9 @@ function cancelIdle(handle: IdleHandle): void {
   }
 }
 
-/** 作者社区信息 */
-/** 设置页「软件更新」状态行文案 */
-function describeUpdateStatus(phase: UpdatePhase, version: string, progress: number): string {
-  switch (phase) {
-    case "downloading":
-      return `正在下载 ${version} · ${progress}%`;
-    case "paused":
-      return `${version} 下载已暂停 · ${progress}%`;
-    case "verifying":
-      return `${version} 已下载，正在校验签名`;
-    case "ready":
-      return `${version} 已下载好，重启即可安装`;
-    case "installing":
-      return `正在安装 ${version}`;
-    case "error":
-      return `${version} 下载失败`;
-    default:
-      return `发现新版本 ${version}`;
-  }
-}
-
-const BILIBILI_URL = "https://space.bilibili.com/520725002";
-const BILIBILI_TUTORIAL_URL = "https://www.bilibili.com/video/BV1xvosBREbr";
-const ZSXQ_NAME = "后端转AI实战派";
-const ZSXQ_ID = "91839984";
-
-
 function DesktopSettingsPage() {
-  const navigate = useNavigate();
   /** 右侧内容滚动区：左侧导航的滚动高亮以它为 root */
   const scrollRef = useRef<HTMLDivElement>(null);
-  const [checking, setChecking] = useState(false);
-  const updater = useUpdater();
   const [appVersion, setAppVersion] = useState("0.1.0");
 
   // AI 模型状态
@@ -292,39 +259,6 @@ function DesktopSettingsPage() {
       message.error(`加载模型失败: ${e}`);
     } finally {
       setModelsLoading(false);
-    }
-  }
-
-  async function handleCheckUpdate() {
-    if (!updater) return;
-    setChecking(true);
-    try {
-      // 走全局更新状态机：有更新会自动弹出（并已在后台开始下载）的全局 UpdateModal，
-      // 这里只需对「已是最新 / 检查失败」给出反馈。
-      const r = await updater.checkManually();
-      if (r.error) {
-        message.warning(`检查更新失败: ${r.error}`);
-      } else if (!r.hasUpdate) {
-        message.success("当前已是最新版本");
-      }
-    } finally {
-      setChecking(false);
-    }
-  }
-
-  async function handleAutoCheckToggle(next: boolean) {
-    try {
-      await updater?.setAutoCheckEnabled(next);
-    } catch (e) {
-      message.error(`保存失败: ${e}`);
-    }
-  }
-
-  async function handleInstallTimingChange(next: InstallTiming) {
-    try {
-      await updater?.setInstallTiming(next);
-    } catch (e) {
-      message.error(`保存失败: ${e}`);
     }
   }
 
@@ -1502,82 +1436,13 @@ function DesktopSettingsPage() {
         title={
           <span className="flex items-center gap-2">
             <Rocket size={16} />
-            软件更新
+            版本信息
           </span>
         }
       >
         <Space wrap>
-          <Button
-            icon={<SyncOutlined spin={checking} />}
-            onClick={handleCheckUpdate}
-            loading={checking}
-          >
-            检查更新
-          </Button>
-          <Text type="secondary">当前版本: {appVersion}</Text>
-          <Button
-            type="link"
-            size="small"
-            onClick={() => openUrl("https://kb.ruoyi.plus/")}
-          >
-            官网 https://kb.ruoyi.plus/
-          </Button>
+          <Text type="secondary">当前版本: {appVersion}（便携版，已移除自动更新）</Text>
         </Space>
-        <div
-          className="flex items-center justify-between py-1 mt-2"
-          style={{ borderTop: "1px solid var(--ant-color-border-secondary, #f0f0f0)", paddingTop: 12 }}
-        >
-          <div>
-            <div>自动更新</div>
-            <Text type="secondary" style={{ fontSize: 12 }}>
-              开启后启动时及每 30 分钟检查一次，发现新版本会在后台预先下载，点「重启以更新」才会安装。也可随时点右上角版本号手动检查。
-              关闭后不会自动联网检查，也不会自动下载，仍可手动点「检查更新」。
-            </Text>
-          </div>
-          <Switch
-            checked={updater?.autoCheck ?? true}
-            disabled={!updater}
-            onChange={handleAutoCheckToggle}
-          />
-        </div>
-        <div
-          className="flex items-center justify-between py-1 mt-2"
-          style={{ borderTop: "1px solid var(--ant-color-border-secondary, #f0f0f0)", paddingTop: 12 }}
-        >
-          <div>
-            <div>安装时机</div>
-            <Text type="secondary" style={{ fontSize: 12 }}>
-              更新包下载并校验完之后怎么处理。
-            </Text>
-          </div>
-          <Radio.Group
-            optionType="button"
-            size="small"
-            value={updater?.installTiming ?? "prompt"}
-            disabled={!updater}
-            onChange={(e) => void handleInstallTimingChange(e.target.value)}
-            options={[
-              { label: "提示我重启", value: "prompt" },
-              { label: "下次启动时自动安装", value: "next_launch" },
-            ]}
-          />
-        </div>
-        {updater?.update && (
-          <div
-            className="flex items-center justify-between py-1 mt-2"
-            style={{ borderTop: "1px solid var(--ant-color-border-secondary, #f0f0f0)", paddingTop: 12 }}
-          >
-            <div>
-              <div>状态</div>
-              <Text type="secondary" style={{ fontSize: 12 }}>
-                {describeUpdateStatus(updater.phase, updater.update.version, updater.progress)}
-              </Text>
-            </div>
-            <Button size="small" onClick={updater.openModal}>
-              查看
-            </Button>
-          </div>
-        )}
       </Card>
 
       <Card
@@ -3186,84 +3051,6 @@ function DesktopSettingsPage() {
         <OrphanAssetsPanel />
       </Card>
 
-      <Card
-        id="settings-community"
-        title={
-          <span className="flex items-center gap-2">
-            <Users size={16} />
-            作者 &amp; 社区
-          </span>
-        }
-        extra={
-          <Button size="small" onClick={() => navigate("/about")}>
-            前往关于页 <ArrowRight size={13} />
-          </Button>
-        }
-      >
-        <div className="flex items-center justify-between py-1">
-          <div style={{ minWidth: 0, flex: 1 }}>
-            <div>
-              <Text strong style={{ fontSize: 13 }}>B 站主页</Text>
-            </div>
-            <Text
-              type="secondary"
-              style={{ fontSize: 12, wordBreak: "break-all" }}
-            >
-              {BILIBILI_URL}
-            </Text>
-          </div>
-          <Button
-            type="link"
-            size="small"
-            icon={<ExternalLink size={14} />}
-            onClick={() => openUrl(BILIBILI_URL)}
-          >
-            打开
-          </Button>
-        </div>
-        <div
-          className="flex items-center justify-between py-1 mt-2"
-          style={{ borderTop: "1px solid var(--ant-color-border-secondary, #f0f0f0)", paddingTop: 12 }}
-        >
-          <div style={{ minWidth: 0, flex: 1 }}>
-            <div>
-              <Text strong style={{ fontSize: 13 }}>视频讲解</Text>
-            </div>
-            <Text
-              type="secondary"
-              style={{ fontSize: 12, wordBreak: "break-all" }}
-            >
-              B 站使用教程 / 功能演示
-            </Text>
-          </div>
-          <Button
-            type="link"
-            size="small"
-            icon={<ExternalLink size={14} />}
-            onClick={() => openUrl(BILIBILI_TUTORIAL_URL)}
-          >
-            打开
-          </Button>
-        </div>
-        <div
-          className="py-1 mt-2"
-          style={{ borderTop: "1px solid var(--ant-color-border-secondary, #f0f0f0)", paddingTop: 12 }}
-        >
-          <div>
-            <Text strong style={{ fontSize: 13 }}>知识星球</Text>
-          </div>
-          <div style={{ marginTop: 2 }}>
-            <Text type="secondary" style={{ fontSize: 12 }}>
-              {ZSXQ_NAME} · 星球号{" "}
-            </Text>
-            <Text copyable={{ text: ZSXQ_ID }} strong style={{ fontSize: 13 }}>
-              {ZSXQ_ID}
-            </Text>
-          </div>
-        </div>
-        <div className="kb-set-subhead">推荐应用</div>
-        <RecommendCards />
-      </Card>
 
       {/* 导入预览弹窗 */}
       <Modal

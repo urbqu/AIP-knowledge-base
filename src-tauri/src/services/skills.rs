@@ -1,6 +1,6 @@
 //! AI Skills 框架 v1 — 让 AI 在对话里调用本地只读工具
 //!
-//! 设计要点（详见 docs/tasks/bilibili-feedback-tasks.md T-004）：
+//! 设计要点：
 //! - **只读**：v1 只暴露查询类接口（搜索/读笔记/列标签/查关联/看今日待办），
 //!   避免 AI 误删/误改；写入类（创建/删除/移动）放 v2 + 二次确认
 //! - **OpenAI function-calling 兼容**：`tool_schemas()` 返回符合 OpenAI `tools` 字段

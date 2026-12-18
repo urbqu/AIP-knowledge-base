@@ -14,6 +14,7 @@
     "tauri:build": "tauri build",
     "build:mcp": "node scripts/build-mcp.mjs",
     "build:mcp:debug": "node scripts/build-mcp.mjs --debug",
+    "build:portable": "node scripts/build-portable.mjs",
     "test": "vitest run",
     "test:watch": "vitest"
   },
@@ -38,7 +39,6 @@
     "@tauri-apps/plugin-opener": "^2",
     "@tauri-apps/plugin-process": "^2.3.1",
     "@tauri-apps/plugin-store": "^2.4.2",
-    "@tauri-apps/plugin-updater": "^2.10.0",
     "@tiptap/core": "3.20.4",
     "@tiptap/extension-code": "3.20.4",
     "@tiptap/extension-code-block-lowlight": "^3.20.4",

@@ -25,7 +25,6 @@ import {
   Server,
   Trash2,
   Type,
-  Users,
   ZoomIn,
   type LucideIcon,
 } from "lucide-react";
@@ -36,7 +35,7 @@ import {
  * keywords 给左侧搜索框用 —— 用户多半搜的是分区里的设置项，而不是分区名。
  */
 export const SETTINGS_SECTIONS: { id: string; label: string; icon: LucideIcon; keywords: string }[] = [
-  { id: "settings-update", label: "软件更新", icon: Rocket, keywords: "版本 升级 自动更新 官网" },
+  { id: "settings-update", label: "版本信息", icon: Rocket, keywords: "版本 关于" },
   { id: "settings-startup", label: "启动设置", icon: Power, keywords: "开机 自启 托盘 关闭窗口 窗口大小" },
   { id: "settings-sidebar", label: "侧边栏", icon: PanelLeft, keywords: "活动栏 文字 隐藏 文件夹 折叠 连线" },
   { id: "settings-features", label: "功能模块", icon: Boxes, keywords: "模块 开关 日记 待办 白板 卡片" },
@@ -60,7 +59,6 @@ export const SETTINGS_SECTIONS: { id: string; label: string; icon: LucideIcon; k
   { id: "settings-ocr", label: "本地 OCR", icon: ScanText, keywords: "识别 图片 扫描件 文字" },
   { id: "settings-snapshots", label: "历史版本", icon: History, keywords: "快照 版本 清理" },
   { id: "settings-orphan-assets", label: "孤儿素材清理", icon: Trash2, keywords: "素材 图片 附件 清理 维护" },
-  { id: "settings-community", label: "作者 & 社区", icon: Users, keywords: "B 站 星球 QQ 推荐应用 关于" },
 ];
 
 

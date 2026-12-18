@@ -97,7 +97,7 @@ KB.add('about', {
           <span>操作系统</span><b style="font-weight:400">Windows 11 Pro 26200</b><i></i>
           <span>CPU 架构</span><b style="font-weight:400">x86_64</b><i></i>
           <span>应用版本</span><b style="font-weight:400" class="num">1.64.0</b><i></i>
-          <span>官网</span><b style="font-weight:400">kb.ruoyi.plus</b><button class="btn btn-t sm">${I('newwin', 'xs')}在浏览器中打开</button>
+          <span>官网</span><b style="font-weight:400">—</b><button class="btn btn-t sm">${I('newwin', 'xs')}在浏览器中打开</button>
           <span>数据目录</span><b style="font-weight:400;font-family:var(--ff-mono);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">%APPDATA%\\com.agilefr.kb</b><button class="btn btn-t sm">${I('folderopen', 'xs')}在文件管理器中打开</button>
         </div></div>
         <div class="card"><div class="card-h"><span class="cico o">${I('health')}</span><h3>日志与诊断</h3></div><div class="card-b" style="display:flex;flex-direction:column;gap:8px">
@@ -106,7 +106,7 @@ KB.add('about', {
           <button class="btn btn-o" style="justify-content:flex-start">${I('db', 'sm')}数据库体检<span class="sp"></span><span class="faint" style="font-weight:400">完整性 / 索引 / 体积</span></button>
         </div></div>
         <div class="card"><div class="card-h"><span class="cico b">${I('users')}</span><h3>作者 &amp; 社区</h3></div><div class="card-b">
-          <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px"><span class="cico v lg" style="border-radius:50%;font-weight:700">抓</span><div><b>抓蛙师</b><p class="muted" style="font-size:12px">Java 全栈 AI 架构师 · Agent 架构师</p></div></div>
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px"><span class="cico v lg" style="border-radius:50%;font-weight:700">K</span><div><b>Knowledge Base</b><p class="muted" style="font-size:12px">本地知识库桌面应用</p></div></div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
             <button class="btn btn-o" style="justify-content:flex-start">${I('tv', 'sm')}B 站主页</button>
             <button class="btn btn-o" style="justify-content:flex-start">${I('video', 'sm')}视频讲解</button>
@@ -203,7 +203,7 @@ KB.add('settings', {
         ${S('s19', 'scan', 'o', '本地 OCR', R('图片文字识别', 'RapidOCR 引擎，离线运行；识别结果参与搜索', sw(true)) + R('状态', '引擎已就绪 · 已识别 342 张图片', '<button class="btn btn-o">重新识别</button>'))}
         ${S('s20', 'history', 'b', '历史版本', R('每篇笔记保留版本数', '保存 / 同步覆盖前自动留底', sel('50')) + R('占用空间', '86 MB', '<button class="btn btn-o">清理旧版本</button>'))}
         ${S('s21', 'broom', 'r', '孤儿素材清理', R('扫描未被任何笔记引用的图片和附件', '上次扫描：发现 23 个文件 · 41 MB', '<button class="btn btn-o">扫描</button><button class="btn btn-d">移到回收站</button>'))}
-        ${S('s22', 'users', 'v', '作者 &amp; 社区', R('抓蛙师 · B 站 / 知识星球 / QQ 群', '使用教程、问题反馈与新功能讨论', '<button class="btn btn-o" data-go="about">前往关于页</button>') + '<div style="padding:4px 0 10px"><div style="font-size:12px;font-weight:700;color:var(--ink3);margin-bottom:8px">推荐应用</div>' + RECO_HTML() + '</div>')}
+        ${S('s22', 'users', 'v', '关于', R('Knowledge Base', '本地知识库桌面应用', '<button class="btn btn-o" data-go="about">前往关于页</button>') + '<div style="padding:4px 0 10px"><div style="font-size:12px;font-weight:700;color:var(--ink3);margin-bottom:8px">推荐应用</div>' + RECO_HTML() + '</div>')}
       </div>
     </div>`;
   }

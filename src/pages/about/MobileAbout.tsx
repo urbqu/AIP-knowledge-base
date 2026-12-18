@@ -1,9 +1,8 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Modal, message } from "antd";
-import { openUrl } from "@tauri-apps/plugin-opener";
 import { writeText as writeClipboardText } from "@tauri-apps/plugin-clipboard-manager";
-import { Bug, Globe, HardDrive, MessageCircle, PlayCircle, RefreshCw, Stethoscope, Tv, User, Users } from "lucide-react";
+import { Bug, HardDrive, Stethoscope } from "lucide-react";
 import { systemApi } from "@/lib/api";
 import type { SystemInfo } from "@/types";
 import { BrandLogo } from "@/components/ui/BrandLogo";
@@ -12,18 +11,10 @@ import { MGroup, MNavBar, MRow } from "@/components/mobile/primitives";
 /**
  * 移动端「关于」（路由 /about）
  *
- * 与 PC 关于页同一套信息：版本 / 系统 / 数据目录、官网与教程、社群与联系方式、诊断包与数据库文本体检。
- * 「检查更新」走「我的」页那套 App 内下载安装流程（PC 的 updater 不适用于 APK），这里跳过去。
+ * 与 PC 关于页同一套信息：版本 / 系统 / 数据目录、诊断包与数据库文本体检。
+ * 便携版已移除自动更新，不提供更新入口。
  */
 
-// 与 PC 关于页一致（pages/about/index.tsx）
-const OFFICIAL_SITE = "https://kb.ruoyi.plus/";
-const BILIBILI_URL = "https://space.bilibili.com/520725002";
-const BILIBILI_TUTORIAL_URL = "https://www.bilibili.com/video/BV1xvosBREbr";
-const ZSXQ_NAME = "后端转AI实战派";
-const ZSXQ_ID = "91839984";
-const QQ_GROUP_ID = "1090770702";
-const AUTHOR_CONTACT = "7704929366";
 
 export function MobileAbout() {
   const navigate = useNavigate();
@@ -46,10 +37,6 @@ export function MobileAbout() {
     } catch (e) {
       message.error(`复制失败: ${e}`);
     }
-  }
-
-  function open(url: string) {
-    openUrl(url).catch((e) => message.error(`打开失败: ${e}`));
   }
 
   async function exportDiagnostics() {
@@ -126,9 +113,6 @@ export function MobileAbout() {
 
       <div className="m-gutter mt-6">
         <MGroup>
-          <MRow icon={<RefreshCw size={20} style={iconStyle} />} chevron right="在「我的」里" onClick={() => navigate("/settings")}>
-            检查更新
-          </MRow>
           <MRow icon={<HardDrive size={20} style={iconStyle} />} right={info ? `${info.os} · ${info.arch}` : undefined}>
             系统
           </MRow>
@@ -141,31 +125,6 @@ export function MobileAbout() {
           </MRow>
         </MGroup>
 
-        <div className="m-t-cap mt-4 mb-1.5 px-1">了解更多</div>
-        <MGroup>
-          <MRow icon={<Globe size={20} style={iconStyle} />} chevron right="kb.ruoyi.plus" onClick={() => open(OFFICIAL_SITE)}>
-            官网
-          </MRow>
-          <MRow icon={<PlayCircle size={20} style={iconStyle} />} chevron onClick={() => open(BILIBILI_TUTORIAL_URL)}>
-            使用教程（B 站）
-          </MRow>
-          <MRow icon={<Tv size={20} style={iconStyle} />} chevron onClick={() => open(BILIBILI_URL)}>
-            B 站主页
-          </MRow>
-        </MGroup>
-
-        <div className="m-t-cap mt-4 mb-1.5 px-1">交流与反馈（点一下复制号码）</div>
-        <MGroup>
-          <MRow icon={<Users size={20} style={iconStyle} />} right={ZSXQ_ID} onClick={() => void copyText(ZSXQ_ID, "星球号")}>
-            知识星球「{ZSXQ_NAME}」
-          </MRow>
-          <MRow icon={<MessageCircle size={20} style={iconStyle} />} right={QQ_GROUP_ID} onClick={() => void copyText(QQ_GROUP_ID, "群号")}>
-            QQ 群
-          </MRow>
-          <MRow icon={<User size={20} style={iconStyle} />} right={AUTHOR_CONTACT} onClick={() => void copyText(AUTHOR_CONTACT, "联系方式")}>
-            联系作者
-          </MRow>
-        </MGroup>
 
         <div className="m-t-cap mt-4 mb-1.5 px-1">排查问题</div>
         <MGroup>

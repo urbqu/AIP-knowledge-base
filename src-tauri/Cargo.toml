@@ -11,7 +11,7 @@ members = ["kb-core", "mcp"]
 name = "knowledge_base"
 version = "3.9.0"
 description = "本地知识库桌面应用 - 全文搜索、双向链接、知识图谱"
-authors = ["抓蛙师"]
+authors = ["Knowledge Base Authors"]
 edition = "2021"
 license = "AGPL-3.0-or-later"
 
@@ -96,7 +96,7 @@ hostname = "0.4"
 urlencoding = "2"
 aes-gcm = "0.10"
 # T-S010 同步 V1：notes.stable_uuid 列用 UUID v4 做多端稳定标识
-# uuid v1 在 tauri-plugin-updater 等已是间接依赖，显式声明不增加体积
+# uuid v1 已是间接依赖，显式声明不增加体积
 uuid = { version = "1", features = ["v4"] }
 # T-007 笔记加密：Argon2id 密码派生 + zeroize 在 drop 时清零敏感内存；rand 生成盐/nonce
 argon2 = "0.5"
@@ -152,21 +152,13 @@ if-addrs = "0.15"
 # 只是复制外链图时的降级路径；笔记内素材走 commands::image::copy_image_to_clipboard，
 # 那条路自己用 image crate 解码，不依赖这个 feature。
 tauri = { version = "2", features = ["protocol-asset", "tray-icon", "image-png"] }
-# 桌面专属插件
-tauri-plugin-updater = "2"
+# 桌面专属插件（便携版已移除 tauri-plugin-updater）
 tauri-plugin-autostart = "2"
 tauri-plugin-global-shortcut = "2"
 # 单实例：第二次启动直接唤起已开的窗口。
 # 不只是"体验好"——多实例下两份进程各持一份内存设置，任一方改设置都会
 # 用自己那份全量覆写 settings.json，把对方的改动抹掉（用户反馈"重启后编号设置没了"）。
 tauri-plugin-single-instance = "2"
-# 只为给 tauri-plugin-updater 用的那份 reqwest 0.13 打开 socks（原因同上面 reqwest 0.12 的说明），
-# 不然设了 ALL_PROXY=socks5://… 的用户检查更新必失败。Cargo 会把 feature 合并到依赖树里同版本的 reqwest 上，
-# TLS 仍由 updater 自己选。
-reqwest013 = { package = "reqwest", version = "0.13", default-features = false, features = ["socks"] }
-# 更新包自己下载（services/updater_download），装之前要自己验签：插件的 install() 不验签，
-# 验签只在它自带的 download() 里做。与 tauri-plugin-updater 用的是同一个 crate，不新增依赖。
-minisign-verify = "0.2"
 # PDFium fallback（pdf-extract 对中文 CMap 不支持，运行时动态加载 pdfium.dll 兜底）
 # 移动端 NDK 加载动态库受沙盒限制，暂不支持，待 T-M012 决策
 pdfium-render = "0.8"
